@@ -1,12 +1,6 @@
 #!/bin/bash
 # Video encoding and remuxing functions
 
-# Bitstream filter that independently normalizes each stream's timestamps to
-# start from zero.  Applied per-stream (-bsf:v / -bsf:a) so audio and video
-# are rebased individually, removing any broadcast-clock offset that would
-# otherwise cause A/V desync in the MKV output.
-_BSF_NORMALIZE_TS="setts=pts=PTS-STARTPTS:dts=DTS-STARTPTS"
-
 get_encoding_params() {
     local resolution="$1"
     local -n params_ref="$2"
@@ -57,8 +51,7 @@ remux_file() {
     log_info "Attempting to remux $input_file"
     if ffmpeg -nostdin -hide_banner -loglevel error -progress "$progress_log" -stats_period 2 \
         -fflags +genpts -i "$input_file" -map 0 -dn -c copy \
-        -bsf:v "$_BSF_NORMALIZE_TS" \
-        -bsf:a "$_BSF_NORMALIZE_TS" \
+        -avoid_negative_ts make_zero \
         "$output_path"; then
         return 0
     elif [[ "$REMUX_FALLBACK_NO_SUBTITLES" == "true" ]]; then
@@ -66,8 +59,7 @@ remux_file() {
         rm -f "$output_path"
         if ffmpeg -y -nostdin -hide_banner -loglevel error -progress "$progress_log" -stats_period 2 \
             -fflags +genpts -i "$input_file" -map 0 -sn -dn -c copy \
-            -bsf:v "$_BSF_NORMALIZE_TS" \
-            -bsf:a "$_BSF_NORMALIZE_TS" \
+            -avoid_negative_ts make_zero \
             "$output_path"; then
             return 0
         fi
@@ -158,10 +150,7 @@ try_encode_with_codec() {
     ffmpeg_cmd+=("${quality_params[@]}")
 
     # Add audio codec and output
-    ffmpeg_cmd+=(-c:a "$AUDIO_CODEC" \
-        -bsf:v "$_BSF_NORMALIZE_TS" \
-        -bsf:a "$_BSF_NORMALIZE_TS" \
-        -y "$output_path")
+    ffmpeg_cmd+=(-c:a "$AUDIO_CODEC" -y "$output_path")
 
     log_info "Attempting encoding with $codec: ${ffmpeg_cmd[*]}"
     
