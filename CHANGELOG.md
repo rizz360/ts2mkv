@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.3](https://github.com/rizz360/ts2mkv/compare/ts-to-mkv-v2.6.2...ts-to-mkv-v2.6.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **encoding:** preserve audio/video offset instead of rebasing streams separately ([415b8e4](https://github.com/rizz360/ts2mkv/commit/415b8e48fc8d5df1112c5fcdd1a2d703896b044d))
+* **encoding:** preserve audio/video offset instead of rebasing streams separately ([78649c7](https://github.com/rizz360/ts2mkv/commit/78649c79407500a61f5a19bc76b1791418ae4b83))
+
 ## [2.6.2](https://github.com/rizz360/ts2mkv/compare/ts-to-mkv-v2.6.1...ts-to-mkv-v2.6.2) (2026-11-09)
 
 
